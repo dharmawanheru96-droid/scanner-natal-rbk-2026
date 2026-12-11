@@ -69,7 +69,8 @@ function showResult(message) {
   document.getElementById("result").textContent = message;
 }
 
-function startScanner() {
+
+async function startScanner() {
   if (!window.isSecureContext) {
     showResult("Kamera memerlukan koneksi HTTPS.");
     return;
@@ -77,7 +78,7 @@ function startScanner() {
 
   if (!navigator.mediaDevices ||
       !navigator.mediaDevices.getUserMedia) {
-    showResult("Browser tidak mendukung akses kamera.");
+    showResult("Browser tidak mendukung kamera.");
     return;
   }
 
@@ -86,18 +87,51 @@ function startScanner() {
   }
 
   document.getElementById("startBtn").disabled = true;
-  showResult("Meminta izin kamera...");
+  showResult("Mengaktifkan kamera...");
 
-  scanner.start(
-    { facingMode: "environment" },
-    { fps: 10, qrbox: { width: 250, height: 250 } },
-    onScanSuccess
-  ).then(() => {
+  try {
+    await scanner.start(
+      { facingMode: "environment" },
+      {
+        fps: 15,
+
+        qrbox: function(width, height) {
+          const size = Math.floor(
+            Math.min(width * 0.85, height * 0.85, 400)
+          );
+
+          return {
+            width: size,
+            height: size
+          };
+        },
+
+        videoConstraints: {
+          facingMode: { ideal: "environment" },
+          width: { ideal: 1920 },
+          height: { ideal: 1080 },
+          frameRate: { ideal: 30 }
+        }
+      },
+      onScanSuccess
+    );
+
     showResult("Kamera aktif. Arahkan ke QR jemaat.");
-  }).catch(error => {
+
+    try {
+      await scanner.applyVideoConstraints({
+        advanced: [{ focusMode: "continuous" }]
+      });
+    } catch (error) {
+      console.log("Autofocus tidak didukung:", error);
+    }
+
+  } catch (error) {
     document.getElementById("startBtn").disabled = false;
     showResult("Kamera gagal dibuka: " + error);
-  });
+  }
+}
+
 }
 
 function onScanSuccess(decodedText) {
