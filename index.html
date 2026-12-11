@@ -68,7 +68,16 @@ let processing = false;
 function showResult(message) {
   document.getElementById("result").textContent = message;
 }
+function speak(message) {
+  window.speechSynthesis.cancel();
 
+  const voice = new SpeechSynthesisUtterance(message);
+  voice.lang = "id-ID";
+  voice.rate = 1;
+  voice.pitch = 1;
+
+  window.speechSynthesis.speak(voice);
+}
 
 async function startScanner() {
   if (!window.isSecureContext) {
@@ -94,7 +103,16 @@ async function startScanner() {
       { facingMode: "environment" },
       {
         fps: 15,
+qrbox: function(width, height) {
+  const size = Math.floor(
+    Math.min(width * 0.85, height * 0.85, 400)
+  );
 
+  return {
+    width: size,
+    height: size
+  };
+},
         videoConstraints: {
           facingMode: { ideal: "environment" },
           width: { ideal: 1920 },
@@ -151,7 +169,11 @@ function checkIn(token) {
   window[callbackName] = function(data) {
     finished = true;
     showResult(data.message || "Tidak ada respons.");
-
+if (data.success) {
+  speak("Terima kasih. Check-in berhasil.");
+} else if (data.duplicate) {
+  speak("Anda sudah check-in sebelumnya.");
+}
     delete window[callbackName];
     script.remove();
 
