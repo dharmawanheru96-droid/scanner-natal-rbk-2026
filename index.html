@@ -95,17 +95,6 @@ async function startScanner() {
       {
         fps: 15,
 
-        qrbox: function(width, height) {
-          const size = Math.floor(
-            Math.min(width * 0.85, height * 0.85, 400)
-          );
-
-          return {
-            width: size,
-            height: size
-          };
-        },
-
         videoConstraints: {
           facingMode: { ideal: "environment" },
           width: { ideal: 1920 },
